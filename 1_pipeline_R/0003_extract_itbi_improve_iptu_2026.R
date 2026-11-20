@@ -26,11 +26,15 @@ if (exists("library_sp_market_loaded")) {
 }
 
 dir_raiz <- getwd()
-dir_sub <- "/DB"
-dir_db <- paste0(dir_raiz, dir_sub)
+# D-002 (2026-11-19): a pasta dos dados vem do .Renviron (SP_DATA_DIR), e não mais de
+# getwd() + "/DB", para o script rodar a partir do repositório. Ver docs/decisoes.md.
+dir_db <- Sys.getenv("SP_DATA_DIR")
+if (dir_db == "" || !dir.exists(dir_db)) {
+  stop("SP_DATA_DIR vazio ou pasta inexistente: defina em 1_pipeline_R/.Renviron (modelo em .Renviron.example)")
+}
 dir_mapas <- paste0(dir_db, "/mapas_sp/geosampa_jul_2024")
 dir_lotes <- paste0(dir_mapas, "/lotes")
-dir_itbi <- paste0(dir_raiz, "/db/itbi")
+dir_itbi <- file.path(dir_db, "itbi") # D-002: antes paste0(dir_raiz, "/db/itbi")
 dir_iptu <- paste0(dir_mapas, "/iptu")
 dir_cep <- paste0(dir_db, "/cep")
 dir_ibge <- paste0(dir_db, "/ibge")

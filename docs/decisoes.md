@@ -16,6 +16,22 @@ Cada entrada tem um número (`D-NNN`), citado no comentário do código alterado
 
 ---
 
+## D-002 — Caminho dos dados via `SP_DATA_DIR` (2026-11-19) — corrige P-07
+
+- **Contexto:** os quatro scripts montavam a pasta dos dados como `getwd()` + `"/DB"` (a `library` faz `setwd()` para a pasta do script). Dentro do repositório essa pasta não existe; os scripts só rodavam a partir de `sp_market_analysis` no Drive. O `dir_itbi` era montado à parte, como `dir_raiz` + `"/db/itbi"` (minúsculas; no Windows dá na mesma pasta).
+- **Evidência:** 0001 l. 25–27 e 30; 0002 l. 36–38 e 41; 0003 l. 28–30 e 33; 0004 l. 14–16, 19 e 25 (`dir_shiny_itbi`).
+- **Decisão:**
+  - `dir_db <- Sys.getenv("SP_DATA_DIR")`, com `stop()` se a variável estiver vazia ou a pasta não existir. A variável fica em `1_pipeline_R/.Renviron` (fora do Git), lido pela `library` (l. 19); modelo em `.Renviron.example`. Valor atual: `G:/My Drive/data/sync_onedrive/RCoding/sp_market_analysis/DB`.
+  - `dir_itbi <- file.path(dir_db, "itbi")` (necessário: `dir_raiz` agora é o repositório). Resolve, só para essa linha, a parte de maiúsculas da P-19.
+  - 0004: `dir_shiny_itbi <- file.path(dirname(dir_db), "shiny_itbi")`, para continuar gravando em `sp_market_analysis/shiny_itbi`, como antes.
+  - `dir_raiz <- getwd()` continua (pasta do repositório); `dir_sub` sai. O `setwd(this.dir())` e o `dir_base` da `library` (l. 13, usado só na função do Zap) ficam como estão.
+- **Teste:** `1_pipeline_R/inspecao/05_teste_caminhos_D-002.R` (somente leitura). Avalia só as atribuições `dir_*` de cada script, na versão original (pasta do Drive) e na corrigida (repositório + `.Renviron`), e compara. Resultado em 2026-11-19: todos os caminhos iguais nos quatro scripts (comparação sem distinguir maiúsculas), todas as pastas existem exceto `dir_lotes` (`mapas_sp/geosampa_jul_2024/lotes`), que também não existe no original e não é usada em nenhum script; o `stop()` dispara com a variável vazia.
+- **Efeito nos números:** nenhum (só caminhos; nenhum dado lido ou gravado).
+- **Nota:** em 2026-11-19 o repositório no Google Drive (`Downloads/__Skills_AI/IPTU_ITBI`) apareceu corrompido (scripts e documentos sumidos, `.git` sem `HEAD` e sem objetos). Foi clonado de novo do GitHub em `C:\Users\gvila\repos\sp_iptu_itbi`, fora do Drive; os dados continuam no Drive, apontados por `SP_DATA_DIR`. O `.Renviron` foi recriado só com `SP_DATA_DIR`; as chaves de API precisam ser copiadas de volta pelo Guilherme.
+- **Commit:** este.
+
+---
+
 ## Pendências (problemas encontrados, ainda não corrigidos)
 
 Ordem proposta: primeiro o que muda números, depois robustez, depois limpeza. Cada item vira uma entrada `D-NNN` quando for corrigido.
@@ -35,7 +51,7 @@ Ordem proposta: primeiro o que muda números, depois robustez, depois limpeza. C
 
 | # | Script / linha | Problema |
 |---|---|---|
-| P-07 | todos | Caminho dos dados derivado da pasta do script (`this.dir()` + `/DB`); dentro do repositório o caminho não existe. Proposta: variável `SP_DATA_DIR` no `.Renviron` |
+| P-07 | todos | Caminho dos dados derivado da pasta do script (`this.dir()` + `/DB`); dentro do repositório o caminho não existe. **Corrigido em D-002** (variável `SP_DATA_DIR` no `.Renviron`) |
 | P-08 | 0003, l. 422 | `readRDS(...)` sem atribuição: o script só funciona se o `iptu_unique_id` já estiver na memória |
 | P-09 | 0003, l. 599 e 680 | `view()` no meio do script interrompe execução automática |
 | P-10 | 0003, l. 97–156 | Download do ITBI roda duas vezes, com nomes de arquivo diferentes; `DB/itbi` tem cada ano em dobro |
