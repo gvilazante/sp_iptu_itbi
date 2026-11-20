@@ -32,6 +32,18 @@ Cada entrada tem um número (`D-NNN`), citado no comentário do código alterado
 
 ---
 
+## D-003 — Precedência do pipe em `preco_m2_declarado` (2026-11-19) — corrige P-01
+
+- **Contexto:** em `0003`, `x / area / (proporcao/100) %>% round(0) %>% as.integer()`. Como `%>%` tem precedência maior que `/`, o arredondamento caía sobre `proporcao/100`, que vira 0 abaixo de 100%, e o preço saía infinito.
+- **Evidência:** inspeção de 2026-11-15: em 2025, 88.125 infinitos para 88.386 guias com proporção < 100%. `preco_m2` (mesma fórmula, sem arredondamento) não tem nenhum.
+- **Verificação do pressuposto da fórmula** (`inspecao/06_valor_declarado_parte_ou_todo.R`, somente leitura, 2015–2025, só compra e venda): no mesmo prédio (`geo_id` de condomínio) e no mesmo ano, o R$/m² bruto (sem dividir pela proporção) das guias parciais, dividido pela mediana das guias de 100%, fica perto da proporção. Medianas de 2015 a 2025: guias de 25% → 0,17 a 0,29; 33% → 0,26 a 0,32; 50% → 0,41 a 0,45 (cerca de 650 guias por ano); 67% → 0,51 a 0,66; 75% → 0,54 a 0,75. **O valor declarado se refere à parte transmitida**, então dividir pela proporção está certo. A razão fica um pouco abaixo da proporção, o que é consistente com venda de parte entre parentes ou condôminos com desconto.
+- **Decisão:** parênteses em volta da divisão (l. 670 atual).
+- **Efeito nos números:** `preco_m2_declarado` passa a ser igual a `round(preco_m2)`. Os infinitos somem; o que for infinito (área ou proporção zero) vira `NA` via `as.integer()`. Valores acima de 2,1 bilhões por m² também viram `NA`. Só aparece nas saídas quando o 0003 voltar a rodar.
+- **Ressalva aberta (Q-01):** de 2020 em diante, a maioria das guias parciais tem proporção muito pequena (mediana de `vd / venal cheio` cai para 0,05 em 2025, contra `vd / venal proporcional` de 28). Nessas guias o valor declarado não parece proporcional, e dividir pela proporção explode o preço. Antes de séries de preço, usar só as guias de 100% ou cortar as proporções muito pequenas.
+- **Commit:** este.
+
+---
+
 ## Pendências (problemas encontrados, ainda não corrigidos)
 
 Ordem proposta: primeiro o que muda números, depois robustez, depois limpeza. Cada item vira uma entrada `D-NNN` quando for corrigido.
@@ -40,7 +52,7 @@ Ordem proposta: primeiro o que muda números, depois robustez, depois limpeza. C
 
 | # | Script / linha | Problema | Evidência |
 |---|---|---|---|
-| P-01 | 0003, l. 666 | `preco_m2_declarado`: o pipe se liga antes da divisão; o arredondamento cai sobre `proporcao/100`, que vira 0 quando a proporção é menor que 100%, e o preço sai infinito | Verificado nos dados: em 2025, 88.125 infinitos para 88.386 guias com proporção < 100%. `preco_m2` (l. 316) não tem infinitos |
+| P-01 | 0003, l. 666 (**corrigido em D-003**) | `preco_m2_declarado`: o pipe se liga antes da divisão; o arredondamento cai sobre `proporcao/100`, que vira 0 quando a proporção é menor que 100%, e o preço sai infinito | Verificado nos dados: em 2025, 88.125 infinitos para 88.386 guias com proporção < 100%. `preco_m2` (l. 316) não tem infinitos |
 | P-02 | 0003, l. 668 | `preco_m2_valor_venal`: mesmo erro de precedência; arredonda a área, não o preço | Leitura do código |
 | P-03 | 0003, l. 669 | Usa `db_itbi$valor_venal`, coluna que não existe; a limpeza de infinitos não acontece | Leitura do código (a confirmar em execução) |
 | P-04 | 0003, l. 371–392 | `date_release` sai vazio em 100% das linhas (a conversão do nome da aba para data falha) | Verificado em todas as partições do ITBI |
