@@ -673,7 +673,8 @@ db_itbi$preco_m2_declarado <- (db_itbi$valor_de_transacao_declarado_pelo_contrib
 
 # D-004 (2026-11-19): parênteses para arredondar o preço, e não a área. Ver docs/decisoes.md.
 db_itbi$preco_m2_valor_venal <- (db_itbi$valor_venal_de_referencia / db_itbi$area_construida_m2) %>% round(0) %>% as.integer()
-db_itbi$preco_m2_valor_venal[is.infinite(db_itbi$valor_venal)|is.na(db_itbi$preco_m2_valor_venal)] <- NA
+# D-005 (2026-11-19): a coluna db_itbi$valor_venal não existe; a limpeza passa a olhar o próprio preço. Ver docs/decisoes.md.
+db_itbi$preco_m2_valor_venal[is.infinite(db_itbi$preco_m2_valor_venal) | is.na(db_itbi$preco_m2_valor_venal)] <- NA
 
 # retira os registro em o o valor declarado seja NA ou zero
 db_itbi <- db_itbi %>%

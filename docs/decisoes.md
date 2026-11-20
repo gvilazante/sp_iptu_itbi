@@ -54,6 +54,16 @@ Cada entrada tem um número (`D-NNN`), citado no comentário do código alterado
 
 ---
 
+## D-005 — Limpeza de `preco_m2_valor_venal` olhava coluna inexistente (2026-11-19) — corrige P-03
+
+- **Contexto:** em `0003`, a limpeza usava `is.infinite(db_itbi$valor_venal)`. A coluna não existe: o resultado é `NULL`, e `logical(0) | x` dá `logical(0)`, então nenhuma linha era tocada.
+- **Evidência:** leitura do código (l. 673 atual); o schema do Parquet do ITBI não tem `valor_venal`.
+- **Decisão:** o teste passa a olhar o próprio `preco_m2_valor_venal`.
+- **Efeito nos números:** nenhum depois da D-004 (o `as.integer()` já transforma infinito em `NA`); a linha fica como proteção.
+- **Commit:** este.
+
+---
+
 ## Pendências (problemas encontrados, ainda não corrigidos)
 
 Ordem proposta: primeiro o que muda números, depois robustez, depois limpeza. Cada item vira uma entrada `D-NNN` quando for corrigido.
@@ -64,7 +74,7 @@ Ordem proposta: primeiro o que muda números, depois robustez, depois limpeza. C
 |---|---|---|---|
 | P-01 | 0003, l. 666 (**corrigido em D-003**) | `preco_m2_declarado`: o pipe se liga antes da divisão; o arredondamento cai sobre `proporcao/100`, que vira 0 quando a proporção é menor que 100%, e o preço sai infinito | Verificado nos dados: em 2025, 88.125 infinitos para 88.386 guias com proporção < 100%. `preco_m2` (l. 316) não tem infinitos |
 | P-02 | 0003, l. 668 (**corrigido em D-004**) | `preco_m2_valor_venal`: mesmo erro de precedência; arredonda a área, não o preço | Leitura do código |
-| P-03 | 0003, l. 669 | Usa `db_itbi$valor_venal`, coluna que não existe; a limpeza de infinitos não acontece | Leitura do código (a confirmar em execução) |
+| P-03 | 0003, l. 669 (**corrigido em D-005**) | Usa `db_itbi$valor_venal`, coluna que não existe; a limpeza de infinitos não acontece | Leitura do código (a confirmar em execução) |
 | P-04 | 0003, l. 371–392 | `date_release` sai vazio em 100% das linhas (a conversão do nome da aba para data falha) | Verificado em todas as partições do ITBI |
 | P-05 | 0002, l. 95 e 126–137 | A conversão de datas é aplicada a `DATA_CADASTRAMENTO` (coluna vazia criada pelo script); a coluna real, `DATA DO CADASTRAMENTO`, fica como texto (`"01/01/25"`) | Verificado no IPTU 2025 |
 | P-06 | 0002, l. 84–95 e 120 | 11 colunas com sublinhado são criadas vazias em todos os anos (`VALOR_TOTAL`, `VALOR_TERRENO`, `VALOR_CONSTRUCAO`, `VALOR_M2_TERRENO`, `FRACAO_IDEAL`, `FATOR_OBSOLESCENCIA`, `DATA_CADASTRAMENTO`, `DATA_ULTIMA_ATUALIZACAO`, `ANO_*`), e as conversões numéricas são aplicadas a elas em vez das colunas reais | Verificado: 100% nulas de 1995 a 2025 |
