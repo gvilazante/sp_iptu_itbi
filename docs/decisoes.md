@@ -44,6 +44,16 @@ Cada entrada tem um número (`D-NNN`), citado no comentário do código alterado
 
 ---
 
+## D-004 — Precedência do pipe em `preco_m2_valor_venal` (2026-11-19) — corrige P-02
+
+- **Contexto:** em `0003`, `valor_venal / area %>% round(0) %>% as.integer()` arredondava a área (e a transformava em inteiro) antes da divisão, e não o preço.
+- **Evidência:** leitura do código (l. 672 atual).
+- **Decisão:** parênteses em volta da divisão. Sem divisão pela proporção: na mesma guia, `venal proporcional / venal / proporção` tem mediana 1 em todos os anos de 2015 a 2025 (`inspecao/06_...`), ou seja, `valor_venal_de_referencia` é o venal do imóvel inteiro.
+- **Efeito nos números:** muda pouco no valor (antes a área era arredondada); áreas abaixo de 0,5 m² deixam de virar 0 e de gerar infinito. Só aparece nas saídas quando o 0003 voltar a rodar.
+- **Commit:** este.
+
+---
+
 ## Pendências (problemas encontrados, ainda não corrigidos)
 
 Ordem proposta: primeiro o que muda números, depois robustez, depois limpeza. Cada item vira uma entrada `D-NNN` quando for corrigido.
@@ -53,7 +63,7 @@ Ordem proposta: primeiro o que muda números, depois robustez, depois limpeza. C
 | # | Script / linha | Problema | Evidência |
 |---|---|---|---|
 | P-01 | 0003, l. 666 (**corrigido em D-003**) | `preco_m2_declarado`: o pipe se liga antes da divisão; o arredondamento cai sobre `proporcao/100`, que vira 0 quando a proporção é menor que 100%, e o preço sai infinito | Verificado nos dados: em 2025, 88.125 infinitos para 88.386 guias com proporção < 100%. `preco_m2` (l. 316) não tem infinitos |
-| P-02 | 0003, l. 668 | `preco_m2_valor_venal`: mesmo erro de precedência; arredonda a área, não o preço | Leitura do código |
+| P-02 | 0003, l. 668 (**corrigido em D-004**) | `preco_m2_valor_venal`: mesmo erro de precedência; arredonda a área, não o preço | Leitura do código |
 | P-03 | 0003, l. 669 | Usa `db_itbi$valor_venal`, coluna que não existe; a limpeza de infinitos não acontece | Leitura do código (a confirmar em execução) |
 | P-04 | 0003, l. 371–392 | `date_release` sai vazio em 100% das linhas (a conversão do nome da aba para data falha) | Verificado em todas as partições do ITBI |
 | P-05 | 0002, l. 95 e 126–137 | A conversão de datas é aplicada a `DATA_CADASTRAMENTO` (coluna vazia criada pelo script); a coluna real, `DATA DO CADASTRAMENTO`, fica como texto (`"01/01/25"`) | Verificado no IPTU 2025 |

@@ -671,7 +671,8 @@ iptu_unique_id$`NOME_DE_LOGRADOURO_DO_IMOVEL` <- NULL
 # proporcao/100 (que virava 0 abaixo de 100% e dava preço infinito). Ver docs/decisoes.md.
 db_itbi$preco_m2_declarado <- (db_itbi$valor_de_transacao_declarado_pelo_contribuinte / db_itbi$area_construida_m2 / (db_itbi$proporcao_transmitida_percent / 100)) %>% round(0) %>% as.integer()
 
-db_itbi$preco_m2_valor_venal <- db_itbi$valor_venal_de_referencia/ db_itbi$area_construida_m2 %>% round(0) %>% as.integer()
+# D-004 (2026-11-19): parênteses para arredondar o preço, e não a área. Ver docs/decisoes.md.
+db_itbi$preco_m2_valor_venal <- (db_itbi$valor_venal_de_referencia / db_itbi$area_construida_m2) %>% round(0) %>% as.integer()
 db_itbi$preco_m2_valor_venal[is.infinite(db_itbi$valor_venal)|is.na(db_itbi$preco_m2_valor_venal)] <- NA
 
 # retira os registro em o o valor declarado seja NA ou zero
