@@ -15,7 +15,9 @@ Pesquisa quantitativa sobre a dinâmica imobiliária de São Paulo (1995–2026)
 
 | O quê | Onde |
 |---|---|
-| Este repositório (código e documentação) | `G:\My Drive\data\sync_onedrive\Downloads\__Skills_AI\IPTU_ITBI` |
+| Este repositório (código e documentação) | `G:\My Drive\data\sync_onedrive\RCoding\sp_market_analysis\claude` |
+| Dados internos do Git (fora do Drive) | `C:\Users\gvila\repos\sp_iptu_itbi.git` (a pasta do repositório tem um arquivo `.git` que aponta para lá) |
+| GitHub (privado) | `https://github.com/gvilazante/sp_iptu_itbi` |
 | Dados brutos e tratados (fora do Git) | `G:\My Drive\data\sync_onedrive\RCoding\sp_market_analysis\DB` |
 | Scripts originais (referência até o pipeline novo ser validado) | `G:\My Drive\data\sync_onedrive\RCoding\sp_market_analysis` |
 | R 4.6.2 | `C:\Program Files\R\R-4.6.2\bin\Rscript.exe` (RStudio em `C:\Program Files\RStudio`) |
@@ -35,12 +37,13 @@ docs/agenda_pesquisa.md   # agenda de pesquisa (resumo do ChatGPT) + notas de co
 - **Laptop Windows 11 com 7,6 GB de RAM** (cerca de 1 GB livre no uso normal). Ler o `iptu_unique_id.rds` inteiro ou empilhar os 31 anos do IPTU em memória não cabe. Ler Parquet coluna a coluna ou por partição; levar agregações pesadas para o BigQuery.
 - O Smart App Control do Windows foi desligado em 2026-11-15 porque bloqueava as DLLs dos pacotes do CRAN.
 - Os scripts R estão em **Latin-1 com CRLF**. Editar preservando a codificação (não converter para UTF-8 sem combinar).
-- O repositório mora dentro do Google Drive para desktop (decisão do Guilherme, ciente do risco de o Drive travar ou duplicar arquivos da pasta `.git`).
+- Os arquivos do repositório moram no Google Drive (decisão do Guilherme), mas os dados internos do Git ficam fora dele. Em 2026-11-19 o Drive corrompeu um `.git` que estava dentro da pasta sincronizada e apagou arquivos do repositório antigo (`Downloads\__Skills_AI\IPTU_ITBI`). **Nunca recriar a pasta `.git` dentro do Drive.** Enviar ao GitHub com frequência, para que ele sirva de cópia de segurança.
+- Python: `C:\Users\gvila\AppData\Local\Python\bin\python.exe` (3.14). O comando `python` sozinho abre o atalho da Microsoft Store; usar o caminho completo.
 
 ## Fatos verificados nos dados (detalhes em `docs/inspecao_2026-11-15.md`)
 
 - **Chave do IPTU:** `NUMERO DO CONTRIBUINTE` no formato `SSSQQQLLLL-D` (setor 3, quadra 3, lote 4, dígito verificador), 12 caracteres com hífen, único dentro de cada ano. `NUMERO DO CONDOMINIO` no formato `NN-D` (`00-0` = fora de condomínio).
-- **IPTU:** 31 arquivos anuais (1995–2025), de 2,36 a 3,81 milhões de linhas, com as mesmas 42 colunas. Coluna `ano` (inteiro) presente em todos.
+- **IPTU:** 31 arquivos anuais (1995–2025), de 2,36 a 3,81 milhões de linhas, com 42 colunas de 1995 a 2021 e 41 de 2022 em diante (some `QUANTIDADE DE ESQUINAS FRENTES`; o dado segue em `QUANTIDADE DE ESQUINAS/FRENTES`). Coluna `ano` (inteiro) presente em todos.
 - **Não existe valor venal total no IPTU** (as colunas `VALOR_TOTAL`, `VALOR_TERRENO` e `VALOR_CONSTRUCAO` são 100% vazias, criadas pelo script). Há só valor do m² do terreno e da construção.
 - **ITBI:** partições `ano=AAAA` de 1994 a 2026; cobertura real a partir de 2006 (antes, só algumas centenas de linhas por ano). 2026 vai até 07/08.
 
